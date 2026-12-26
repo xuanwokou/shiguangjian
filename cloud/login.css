@@ -1,0 +1,96 @@
+:root {
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  color: #22332f;
+  background: #f4f6f3;
+  color-scheme: light;
+  -webkit-font-smoothing: antialiased;
+}
+* {box-sizing: border-box}
+body {
+  margin: 0;
+  padding: 20px 16px;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+}
+main {
+  width: min(100%, 466px);
+  min-width: 0;
+  background: white;
+  border: 1px solid #e2e9e3;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 14px 52px #1a493e0e, 0 3px 9px #1a493e05;
+  --inset: clamp(22px, 7vw, 36px);
+}
+header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: clamp(144px, 36vw, 166px);
+  padding: 20px var(--inset);
+  background: #faf2dc url("/landscape.png") 58% center / cover no-repeat;
+}
+h1 {
+  margin: 8px 0 0;
+  font-size: 24px;
+  line-height: 1.3;
+  letter-spacing: 1.5px;
+  color: #1a493e;
+}
+h1 span {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 3px;
+  color: #425e53;
+}
+form {padding: 28px var(--inset) var(--inset)}
+label {font-size: 15px; font-weight: 600}
+.field {position: relative; margin-top: 10px}
+svg {
+  position: absolute;
+  left: 14px;
+  top: calc(50% - 10px);
+  color: #75837f;
+  pointer-events: none;
+}
+input, button {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  border-radius: 9px;
+  font: inherit;
+}
+input {
+  color: inherit;
+  border: 1px solid #d5dfda;
+  padding: 10px 12px 10px 43px;
+}
+input::placeholder {color: #77847f; font-size: 15px}
+input:focus {
+  outline: none;
+  border-color: #16735f;
+  box-shadow: 0 0 0 3px #16735f1c;
+}
+form p, .error {margin: 9px 0 0; font-size: 14px; color: #b03e2e}
+button {
+  margin-top: 24px;
+  border: 0;
+  background: #136d59;
+  color: white;
+  font-weight: 500;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+button:hover {background: #0c5e4a}
+button:focus-visible {outline: 3px solid #58a18e; outline-offset: 3px}
+button:active {transform: translateY(1px)}
+@media (max-width: 410px) {
+  header {background-position: 50% center}
+  header img {width: 32px; height: 32px}
+  h1 {font-size: 22px}
+}

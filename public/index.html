@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#176e5a">
+  <title>时光笺 · 日程备忘录</title>
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="top"><div class="wrap bar">
+    <a class="brand" href="./" aria-label="时光笺首页"><img src="logo.svg" alt="" width="40" height="40">时光笺</a>
+    <nav aria-label="日程视图">
+      <button data-view="calendar" class="active"><i data-icon="calendar"></i>日历</button>
+      <button data-view="upcoming"><i data-icon="list"></i>近期日程</button>
+      <button data-view="history"><i data-icon="history"></i>历史日程</button>
+    </nav>
+    <div class="tools">
+      <button id="search" aria-label="搜索日程"><i data-icon="search"></i><span>搜索日程</span><kbd>/</kbd></button>
+      <button class="icon-btn" id="settings" title="提醒设置" aria-label="提醒设置"><i data-icon="settings"></i></button>
+      <button class="primary" id="new"><i data-icon="plus"></i>新建日程</button>
+    </div>
+  </div></header>
+
+  <main class="wrap">
+    <noscript>请开启 JavaScript 后使用日历。</noscript>
+    <div id="offline" role="alert" hidden>暂时无法连接日历服务，请检查网络或稍后重试。<button id="retry">重新连接</button></div>
+    <section id="calendar" aria-label="日历">
+      <div class="panel month-panel">
+        <div class="scene">
+          <h1><button id="pick-month" aria-label="选择年月"><span id="month-title"></span><i data-icon="down"></i></button></h1>
+          <div class="steps">
+            <button id="prev" aria-label="上个月"><i data-icon="left"></i></button>
+            <button id="today">今天</button>
+            <button id="next" aria-label="下个月"><i data-icon="right"></i></button>
+          </div>
+        </div>
+        <div class="weekdays" aria-hidden="true">
+          <span>周一</span><span>周二</span><span>周三</span><span>周四</span><span>周五</span><span>周六</span><span>周日</span>
+        </div>
+        <div id="grid" aria-label="选择日期"></div>
+        <div class="legend">
+          <span><b class="mark off">休</b>节假日</span>
+          <span><b class="mark work">班</b>调休上班</span>
+          <span><em></em>有日程</span>
+          <span class="zone"><i data-icon="clock"></i>北京时间<span> UTC+8</span></span>
+        </div>
+      </div>
+      <aside>
+        <section class="panel day-panel" aria-label="当日日程">
+          <div class="day-head">
+            <div class="day-heading">
+              <h2 id="day-title" aria-live="polite"></h2>
+              <div class="day-steps">
+                <button class="icon-btn" id="day-prev" aria-label="前一天"><i data-icon="left"></i></button>
+                <button class="icon-btn" id="day-next" aria-label="后一天"><i data-icon="right"></i></button>
+              </div>
+            </div>
+            <p id="day-subtitle"></p>
+          </div>
+          <div id="agenda"></div>
+        </section>
+        <section class="panel holidays">
+          <div class="section-heading">
+            <h2><i data-icon="flag"></i>节假日安排</h2>
+            <button class="link" id="show-holidays">查看全部<i data-icon="right"></i></button>
+          </div>
+          <div id="holiday-rows"></div>
+        </section>
+      </aside>
+    </section>
+    <section class="panel list-panel" id="timeline" hidden>
+      <div class="scene"><h1 id="list-title"></h1><p id="list-summary"></p></div>
+      <div id="list-body"></div>
+    </section>
+  </main>
+
+  <dialog id="editor" aria-labelledby="edit-label">
+    <form id="event-form">
+      <div class="modal-head"><h2 id="edit-label">新建日程</h2><button class="icon-btn" type="button" data-close aria-label="关闭"><i data-icon="x"></i></button></div>
+      <label>日程标题<input id="title" autofocus required maxlength="100" autocomplete="off" placeholder="要记下什么？"></label>
+      <div class="columns">
+        <label>日期<input id="date" type="date" required min="1901-01-01" max="2100-12-31"></label>
+        <label>时间 <small>北京时间</small><input id="time" type="time" required step="60"></label>
+      </div>
+      <label>备注 <small>选填</small><textarea id="note" rows="3" maxlength="2000" placeholder="补充地点、事项或其他细节"></textarea></label>
+      <div class="remind">
+        <label class="switch-row"><i data-icon="mail"></i>邮件提醒 <small>提前 1 天</small><input type="checkbox" role="switch" id="reminder"></label>
+        <div id="mail-fields" hidden>
+          <label>收件邮箱<input type="email" id="recipient" maxlength="254" placeholder="name@example.com"></label>
+          <p id="mail-tip"></p>
+          <button id="setup" type="button" class="link" hidden>配置发件邮箱<i data-icon="right"></i></button>
+        </div>
+      </div>
+      <p class="error" role="alert"></p>
+      <div class="actions">
+        <button id="remove" class="danger-link" type="button"><i data-icon="trash"></i>删除</button>
+        <button class="secondary" type="button" data-close>取消</button>
+        <button class="primary" type="submit" id="save">保存日程</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="confirm" aria-labelledby="delete-label">
+    <form id="delete-form">
+      <h2 id="delete-label">删除这条日程？</h2>
+      <p id="delete-title"></p>
+      <p class="muted">删除后无法恢复，尚未发送的提醒也会取消。</p>
+      <p class="error" role="alert"></p>
+      <div class="actions"><button type="button" data-close class="secondary" autofocus>取消</button><button class="primary danger" type="submit">确认删除</button></div>
+    </form>
+  </dialog>
+  <dialog id="preferences" aria-labelledby="settings-title">
+    <form id="prefs-form">
+      <div class="modal-head"><h2 id="settings-title">提醒设置</h2><button class="icon-btn" type="button" data-close aria-label="关闭"><i data-icon="x"></i></button></div>
+      <label>默认收件邮箱 <small>选填</small><input type="email" id="default-email" maxlength="254" placeholder="name@example.com"></label>
+      <p class="hint">填写后，新日程默认开启提醒。也可以给单条日程另选邮箱或关闭提醒。</p>
+      <div class="mail-status"><i data-icon="mail"></i><span id="mail-status"></span><button type="button" class="link" id="mail-change">更换</button></div>
+      <div id="smtp-form">
+        <div class="accounts">
+          <label>发件邮箱<input type="email" id="sender" maxlength="254" autocomplete="off" placeholder="完整邮箱地址"></label>
+          <label>SMTP 授权码<input type="password" id="password" autocomplete="new-password" maxlength="512" placeholder="邮箱授权码或应用密码"></label>
+        </div>
+        <div class="connection">
+          <label>SMTP 服务器<input id="host" maxlength="253" placeholder="例如 smtp.example.com" autocomplete="off"></label>
+          <label>加密方式<select id="security"><option value="ssl">SSL / TLS</option><option value="starttls">STARTTLS</option></select></label>
+          <label>端口<input type="number" id="port" min="1" max="65535" value="465"></label>
+        </div>
+        <p class="hint" id="smtp-help">请在邮箱服务商处开启 SMTP 并获取授权码。保存时会验证登录，Windows 会用当前用户的凭据加密发件配置。</p>
+      </div>
+      <p class="hint panel-note" id="runtime-note">提醒在开始前 24 小时发送。关闭网页后仍可提醒，请保持电脑联网并让本地服务运行。</p>
+      <p class="error" role="alert"></p>
+      <div class="actions">
+        <button id="disconnect" type="button" class="danger-link">移除发件账号</button>
+        <button type="button" data-close class="secondary">取消</button>
+        <button class="primary" type="submit" id="prefs-save">保存设置</button>
+      </div>
+    </form>
+    <form id="logout" action="/logout" method="post" hidden>
+      <input type="hidden" name="logout" value="yes">
+      <button type="submit" class="link">退出云端日历</button>
+    </form>
+  </dialog>
+  <dialog id="month-dialog" class="compact" aria-label="选择年月">
+    <div class="modal-head">
+      <button class="icon-btn" id="year-prev" aria-label="上一年"><i data-icon="left"></i></button>
+      <select id="year" aria-label="年份"></select>
+      <button class="icon-btn" id="year-next" aria-label="下一年"><i data-icon="right"></i></button>
+      <button class="icon-btn" data-close aria-label="关闭"><i data-icon="x"></i></button>
+    </div>
+    <div id="months"></div>
+  </dialog>
+  <dialog id="all-holidays" aria-labelledby="holiday-title">
+    <div class="modal-head"><h2 id="holiday-title">节假日安排</h2>
+      <select id="holiday-year" aria-label="假期年份"></select>
+      <button class="icon-btn" data-close aria-label="关闭"><i data-icon="x"></i></button>
+    </div>
+    <div id="holiday-list"></div>
+    <a id="source" target="_blank" class="link" rel="noreferrer">查看国务院办公厅通知<i data-icon="external"></i></a>
+  </dialog>
+  <dialog id="find" aria-label="搜索日程">
+    <div class="search-box"><i data-icon="search"></i><input type="search" autofocus id="query" placeholder="搜索标题、备注或邮箱" aria-label="搜索日程"><button class="icon-btn" data-close aria-label="关闭"><i data-icon="x"></i></button></div>
+    <div id="results"></div>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>

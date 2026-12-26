@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#176e5a">
+  <meta name="robots" content="noindex,nofollow">
+  <title>时光笺 · 云端日历</title>
+  <link rel="icon" href="/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/login.css">
+</head>
+<body>
+  <main>
+    <header>
+      <img src="/logo.svg" width="38" height="38" alt="">
+      <h1>时光笺 <span>云端日历</span></h1>
+    </header>
+    <form method="post" action="/unlock">
+      <label for="code">访问码</label>
+      <div class="field">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <rect x="4" y="10" width="16" height="12" rx="3"/>
+          <path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/>
+        </svg>
+        <input id="code" name="code" type="password" required autocomplete="current-password"
+               autocapitalize="none" spellcheck="false" placeholder="输入或粘贴访问码">
+      </div>
+      <!--ERROR-->
+      <button type="submit">进入日历</button>
+    </form>
+  </main>
+</body>
+</html>

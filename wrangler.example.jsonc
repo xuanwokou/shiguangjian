@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "shiguangjian",
+  "main": "cloud/worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "shiguangjian-db" }
+  ],
+  "rules": [
+    { "type": "Text", "globs": ["**/*.sql", "**/*.css", "**/*.html"], "fallthrough": true }
+  ],
+  "durable_objects": {
+    "bindings": [{ "name": "CLOCK", "class_name": "ReminderClock" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ReminderClock"] }]
+}
